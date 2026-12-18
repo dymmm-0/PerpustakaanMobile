@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Margin — Indie Reading</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ===========================================================
+     Shared iPhone Frame + Showcase Layout
+     =========================================================== */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
+  }
+
+  /* ----- Showcase shell ------------------------------------- */
+  .showcase {
+    width: 100%;
+    min-height: 100vh;
+    padding: 56px 36px 80px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+  }
+
+  .showcase-header {
+    width: 100%;
+    max-width: 1600px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 72px;
+    gap: 24px;
+  }
+
+  .showcase-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    font-weight: 500;
+    opacity: 0.55;
+  }
+
+  .showcase-title {
+    font-size: clamp(40px, 5vw, 72px);
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+    font-weight: 500;
+    margin-top: 16px;
+    max-width: 720px;
+  }
+
+  .showcase-meta {
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    opacity: 0.5;
+    text-align: right;
+    line-height: 1.7;
+  }
+
+  /* ----- Phone rail ----------------------------------------- */
+  .phone-rail-outer {
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .phone-rail {
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+    flex-wrap: nowrap;
+    padding: 0 36px 12px;
+    width: max-content;
+    min-width: 100%;
+    justify-content: center;
+    margin: 0 auto;
+  }
+
+  /* ----- The phone itself ---------------------------------- */
+  .phone {
+    --phone-w: 320px;
+    --phone-h: 695px;
+    width: var(--phone-w);
+    height: var(--phone-h);
+    flex-shrink: 0;
+    background: #0a0a0a;
+    border-radius: 50px;
+    padding: 10px;
+    box-shadow:
+      0 0 0 1.5px rgba(255,255,255,0.06),
+      0 40px 80px -24px rgba(0,0,0,0.45),
+      0 24px 48px -12px rgba(0,0,0,0.3);
+    position: relative;
+  }
+
+  .phone-wrap {
+    width: var(--phone-w, 320px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 0 0 auto;
+  }
+
+  .phone-screen {
+    width: 100%;
+    height: 100%;
+    border-radius: 40px;
+    overflow: hidden;
+    position: relative;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Dynamic island */
+  .phone-screen::before {
+    content: '';
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100px;
+    height: 30px;
+    background: #000;
+    border-radius: 16px;
+    z-index: 100;
+  }
+
+  /* iOS status bar */
+  .status-bar {
+    height: 50px;
+    padding: 16px 28px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    font-size: 14px;
+    font-weight: 600;
+    color: inherit;
+    flex-shrink: 0;
+    z-index: 50;
+  }
+
+  .status-bar .status-icons {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+  }
+
+  .status-bar svg {
+    width: 18px;
+    height: 12px;
+  }
+
+  /* Home indicator */
+  .home-indicator {
+    position: absolute;
+    bottom: 9px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 140px;
+    height: 4px;
+    background: currentColor;
+    opacity: 0.35;
+    border-radius: 2px;
+    z-index: 100;
+  }
+
+  /* Caption beneath each phone */
+  .phone-caption {
+    margin-top: 22px;
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    opacity: 0.45;
+    font-weight: 500;
+    pointer-events: none;
+  }
+
+  /* ----- Showcase footer (design system strip) -------------- */
+  .showcase-footer {
+    width: 100%;
+    max-width: 1600px;
+    margin-top: 120px;
+    padding-top: 32px;
+    border-top: 1px solid rgba(128,128,128,0.15);
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 48px;
+    font-size: 12px;
+    line-height: 1.7;
+  }
+
+  .footer-block-label {
+    font-size: 10px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    opacity: 0.5;
+    margin-bottom: 12px;
+  }
+
+  .swatches {
+    display: flex;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .swatch {
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    position: relative;
+  }
+
+  /* Hide scrollbars globally — scrolling still works */
+  *::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+  * { scrollbar-width: none !important; -ms-overflow-style: none !important; }
+
+  /* Status bar icons utility (signal bars) */
+  .status-bar-signal {
+    display: inline-flex;
+    gap: 2px;
+    align-items: flex-end;
+  }
+  .status-bar-signal i {
+    width: 3px;
+    background: currentColor;
+    border-radius: 1px;
+    display: inline-block;
+  }
+  .status-bar-signal i:nth-child(1) { height: 4px; }
+  .status-bar-signal i:nth-child(2) { height: 6px; }
+  .status-bar-signal i:nth-child(3) { height: 8px; }
+  .status-bar-signal i:nth-child(4) { height: 10px; }
+
+  /* ===========================================================
+     Template-specific styles — Margin (Indie Reading)
+     =========================================================== */
+  :root {
+    --paper: #f4ecdc;
+    --paper-2: #e8dec6;
+    --ink: #1f1c12;
+    --ink-soft: #6e6651;
+    --accent: #6e371b;
+  }
+  body { background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; }
+  .brand-mark { font-family: 'EB Garamond', serif; font-size: 32px; font-style: italic; font-weight: 400; }
+  .brand-mark::before { content: '§ '; font-style: normal; color: var(--accent); opacity: 0.7; }
+  .showcase-title { font-family: 'EB Garamond', serif; font-weight: 400; letter-spacing: -0.01em; }
+  .showcase-title em { font-style: italic; color: var(--accent); }
+
+  .phone-screen { background: var(--paper); color: var(--ink); }
+
+  /* ===== Screen 1: Home / shelf ===== */
+  .s-shelf { padding: 60px 22px 30px; flex: 1; overflow: hidden; }
+  .s-greet { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.55; }
+  .s-title { font-family: 'EB Garamond', serif; font-size: 32px; font-weight: 400; line-height: 1.05; letter-spacing: -0.01em; margin: 4px 0 18px; }
+  .s-title em { font-style: italic; color: var(--accent); }
+  .s-reading-now { background: var(--paper-2); border-radius: 14px; padding: 16px; display: flex; gap: 14px; margin-bottom: 18px; }
+  .s-reading-now img { width: 64px; height: 90px; object-fit: cover; box-shadow: 0 4px 12px rgba(0,0,0,0.15); flex-shrink: 0; }
+  .s-r-info { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+  .s-r-info .lbl { font-size: 9px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--accent); }
+  .s-r-info .ttl { font-family: 'EB Garamond', serif; font-size: 17px; font-style: italic; line-height: 1.1; margin-top: 4px; }
+  .s-r-info .auth { font-size: 10px; opacity: 0.6; margin-top: 4px; }
+  .s-r-info .progress { height: 2px; background: rgba(31,28,18,0.15); margin-top: 8px; position: relative; }
+  .s-r-info .progress::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 32%; background: var(--accent); }
+  .s-r-info .pct { font-size: 10px; opacity: 0.55; margin-top: 4px; font-family: 'EB Garamond', serif; font-style: italic; }
+  .s-section-h { font-family: 'EB Garamond', serif; font-style: italic; font-size: 16px; font-weight: 400; margin-bottom: 10px; }
+  .s-list-row { display: flex; gap: 12px; padding: 10px 0; border-top: 1px dashed rgba(31,28,18,0.18); align-items: center; }
+  .s-list-row:first-of-type { border-top: 1px solid rgba(31,28,18,0.3); }
+  .s-list-row img { width: 38px; height: 54px; object-fit: cover; box-shadow: 0 2px 6px rgba(0,0,0,0.15); flex-shrink: 0; }
+  .s-l-info { flex: 1; }
+  .s-l-info .ttl { font-family: 'EB Garamond', serif; font-size: 14px; font-weight: 400; line-height: 1.1; }
+  .s-l-info .ttl em { font-style: italic; }
+  .s-l-info .auth { font-size: 10px; opacity: 0.55; margin-top: 3px; }
+  .s-l-no { font-family: 'EB Garamond', serif; font-style: italic; font-size: 12px; opacity: 0.4; }
+
+  /* ===== Screen 2: Reader (chapter) ===== */
+  .s-read { padding: 60px 0 30px; flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+  .r-top { padding: 0 24px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+  .r-back { font-size: 18px; opacity: 0.65; }
+  .r-meta { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.55; }
+  .r-tools { font-size: 14px; opacity: 0.6; }
+  .r-body { padding: 0 26px; font-family: 'EB Garamond', serif; }
+  .r-chapter { font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .r-h { font-size: 24px; font-style: italic; font-weight: 400; line-height: 1.05; margin-bottom: 18px; }
+  .r-h .num { display: block; font-style: normal; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.55; font-family: 'IBM Plex Sans', sans-serif; margin-bottom: 6px; }
+  .r-text { font-size: 14px; line-height: 1.65; text-wrap: pretty; }
+  .r-text::first-letter { font-size: 52px; float: left; line-height: 0.85; margin-right: 8px; margin-top: 4px; color: var(--accent); }
+  .r-text p { margin-bottom: 12px; }
+  .r-foot { padding: 0 24px; margin-top: auto; display: flex; justify-content: space-between; align-items: center; font-size: 10px; opacity: 0.55; letter-spacing: 0.1em; text-transform: uppercase; }
+  .r-foot .bar { flex: 1; height: 2px; background: rgba(31,28,18,0.15); margin: 0 14px; position: relative; }
+  .r-foot .bar::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 32%; background: var(--accent); }
+
+  /* ===== Screen 3: Highlights / annotations ===== */
+  .s-notes { padding: 60px 22px 30px; flex: 1; overflow: hidden; }
+  .n-h { font-family: 'EB Garamond', serif; font-size: 28px; font-weight: 400; letter-spacing: -0.01em; }
+  .n-h em { font-style: italic; color: var(--accent); }
+  .n-sub { font-size: 11px; opacity: 0.55; letter-spacing: 0.05em; margin-top: 4px; margin-bottom: 18px; }
+  .n-item { padding: 12px 14px; border-left: 3px solid var(--accent); background: rgba(110,55,27,0.04); margin-bottom: 12px; }
+  .n-item .quote { font-family: 'EB Garamond', serif; font-size: 14px; line-height: 1.5; font-style: italic; }
+  .n-item .meta { font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.55; margin-top: 6px; }
+  .n-item.note { background: var(--paper-2); border-left-color: var(--ink); }
+  .n-item.note .quote { font-style: normal; font-size: 13px; }
+
+  /* ===== Screen 4: Discover / shop ===== */
+  .s-discover { padding: 60px 22px 30px; flex: 1; overflow: hidden; }
+  .d-eyebrow { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; opacity: 0.55; }
+  .d-h { font-family: 'EB Garamond', serif; font-size: 28px; font-weight: 400; line-height: 1.05; margin: 4px 0 18px; letter-spacing: -0.01em; }
+  .d-h em { font-style: italic; color: var(--accent); }
+  .d-strip { display: flex; gap: 10px; margin-bottom: 18px; overflow-x: auto; }
+  .d-book { width: 90px; flex-shrink: 0; }
+  .d-book img { width: 100%; aspect-ratio: 2/3; object-fit: cover; box-shadow: 0 6px 16px rgba(0,0,0,0.18); }
+  .d-book .t { font-family: 'EB Garamond', serif; font-style: italic; font-size: 12px; line-height: 1.1; margin-top: 8px; }
+  .d-book .a { font-size: 9px; opacity: 0.55; margin-top: 2px; letter-spacing: 0.05em; }
+  .d-feature { background: var(--paper-2); border-radius: 14px; padding: 16px; display: flex; gap: 14px; }
+  .d-feature img { width: 80px; height: 110px; object-fit: cover; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+  .d-f-info { flex: 1; }
+  .d-f-info .tag { font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); }
+  .d-f-info .nm { font-family: 'EB Garamond', serif; font-size: 17px; font-style: italic; line-height: 1.1; margin: 4px 0; }
+  .d-f-info .a { font-size: 11px; opacity: 0.65; }
+  .d-f-info .pr { font-family: 'EB Garamond', serif; font-style: italic; font-size: 16px; color: var(--accent); margin-top: 6px; }
+
+  /* ===== Screen 5: Library / categorized ===== */
+  .s-library { padding: 60px 22px 30px; flex: 1; overflow: hidden; }
+  .l-h { font-family: 'EB Garamond', serif; font-size: 28px; font-weight: 400; letter-spacing: -0.01em; }
+  .l-h em { font-style: italic; color: var(--accent); }
+  .l-sub { font-size: 11px; opacity: 0.55; letter-spacing: 0.05em; margin-top: 4px; margin-bottom: 18px; }
+  .l-tabs { display: flex; gap: 16px; margin-bottom: 18px; font-size: 13px; letter-spacing: 0.05em; }
+  .l-tabs span { padding-bottom: 4px; opacity: 0.55; }
+  .l-tabs span.active { border-bottom: 2px solid var(--accent); opacity: 1; color: var(--accent); }
+  .l-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px 10px; }
+  .l-card img { width: 100%; aspect-ratio: 2/3; object-fit: cover; box-shadow: 0 4px 12px rgba(0,0,0,0.18); }
+  .l-card .t { font-family: 'EB Garamond', serif; font-style: italic; font-size: 12px; line-height: 1.1; margin-top: 6px; }
+
+  /* ===== Mobile fallback ===== */
+  @media (max-width: 720px) {
+    .showcase { padding: 32px 16px 60px; }
+    .showcase-header { flex-direction: column; align-items: flex-start; margin-bottom: 40px; }
+    .showcase-meta { text-align: left; }
+    .phone-rail { padding: 0 8px 12px; justify-content: flex-start; }
+    .showcase-footer { grid-template-columns: 1fr 1fr; margin-top: 64px; }
+  }
+</style>
+</head>
+<body>
+<div class="showcase">
+
+  <header class="showcase-header">
+    <div>
+      <div class="brand-mark">Margin</div>
+      <div class="showcase-title">A slow place<br>for <em>long</em> reading.</div>
+    </div>
+    <div class="showcase-meta">
+      Template 13 / 30<br>
+      Indie Reading<br>
+      v1.0
+    </div>
+  </header>
+
+  <div class="phone-rail-outer"><div class="phone-rail">
+
+    <!-- Phone 1 — Shelf / Home -->
+    <div class="phone-wrap"><div class="phone"><div class="phone-screen">
+      <div class="status-bar"><span>9:41</span><div class="status-icons"><span class="status-bar-signal"><i></i><i></i><i></i><i></i></span><svg viewBox="0 0 16 11" fill="currentColor"><path d="M8 2.5a8 8 0 0 0-5.66 2.34l.95.95a6.66 6.66 0 0 1 9.42 0l.95-.95A8 8 0 0 0 8 2.5z"/></svg><svg viewBox="0 0 24 11" fill="none"><rect x="0.5" y="0.5" width="20" height="10" rx="2.5" stroke="currentColor" opacity="0.5"/><rect x="2" y="2" width="17" height="7" rx="1.5" fill="currentColor"/></svg></div></div>
+      <div class="s-shelf">
+        <div class="s-greet">THURSDAY · 09:14</div>
+        <div class="s-title">Welcome back,<br><em>Lena</em></div>
+        <div class="s-reading-now">
+          <img src="assets/book-navy.jpg" alt="">
+          <div class="s-r-info">
+            <div>
+              <div class="lbl">CONTINUE READING</div>
+              <div class="ttl">The Half Known<br>Life</div>
+              <div class="auth">Pico Iyer</div>
+            </div>
+            <div>
+              <div class="progress"></div>
+              <div class="pct">page 84 of 264 · 32%</div>
+            </div>
+          </div>
+        </div>
+        <div class="s-section-h">On your shelf</div>
+        <div class="s-list-row">
+          <span class="s-l-no">02</span>
+          <img src="assets/book-orange.jpg" alt="">
+          <div class="s-l-info"><div class="ttl"><em>Pilgrim</em> at Tinker Creek</div><div class="auth">Annie Dillard</div></div>
+        </div>
+        <div class="s-list-row">
+          <span class="s-l-no">03</span>
+          <img src="assets/book-sage.jpg" alt="">
+          <div class="s-l-info"><div class="ttl">A Room of <em>One's</em> Own</div><div class="auth">Virginia Woolf</div></div>
+        </div>
+        <div class="s-list-row">
+          <span class="s-l-no">04</span>
+          <img src="assets/book-navy.jpg" alt="">
+          <div class="s-l-info"><div class="ttl"><em>Letters</em> to a Young Poet</div><div class="auth">R. M. Rilke</div></div>
+        </div>
+      </div>
+      <div class="home-indicator"></div>
+    </div></div><div class="phone-caption">01 · SHELF</div></div>
+
+    <!-- Phone 2 — Reader -->
+    <div class="phone-wrap"><div class="phone"><div class="phone-screen">
+      <div class="status-bar"><span>9:41</span><div class="status-icons"><span class="status-bar-signal"><i></i><i></i><i></i><i></i></span><svg viewBox="0 0 16 11" fill="currentColor"><path d="M8 2.5a8 8 0 0 0-5.66 2.34l.95.95a6.66 6.66 0 0 1 9.42 0l.95-.95A8 8 0 0 0 8 2.5z"/></svg><svg viewBox="0 0 24 11" fill="none"><rect x="0.5" y="0.5" width="20" height="10" rx="2.5" stroke="currentColor" opacity="0.5"/><rect x="2" y="2" width="17" height="7" rx="1.5" fill="currentColor"/></svg></div></div>
+      <div class="s-read">
+        <div class="r-top">
+          <span class="r-back">←</span>
+          <span class="r-meta">PAGE 84 · 32%</span>
+          <span class="r-tools">Aa</span>
+        </div>
+        <div class="r-body">
+          <div class="r-chapter">CHAPTER FOUR</div>
+          <h2 class="r-h"><span class="num">FOUR</span>The slow weather of attention</h2>
+          <div class="r-text">
+            <p>In the half-known life, I have noticed, the things we look at directly tend to look back. There is a slow weather of attention — a kind of light that gathers around what we are willing to wait with.</p>
+            <p>A teacher of mine once said: <em>What you turn toward, you become.</em></p>
+          </div>
+        </div>
+        <div class="r-foot">
+          <span>iv</span>
+          <div class="bar"></div>
+          <span>vii</span>
+        </div>
+      </div>
+      <div class="home-indicator"></div>
+    </div></div><div class="phone-caption">02 · READ</div></div>
+
+    <!-- Phone 3 — Marginalia / Highlights -->
+    <div class="phone-wrap"><div class="phone"><div class="phone-screen">
+      <div class="status-bar"><span>9:41</span><div class="status-icons"><span class="status-bar-signal"><i></i><i></i><i></i><i></i></span><svg viewBox="0 0 16 11" fill="currentColor"><path d="M8 2.5a8 8 0 0 0-5.66 2.34l.95.95a6.66 6.66 0 0 1 9.42 0l.95-.95A8 8 0 0 0 8 2.5z"/></svg><svg viewBox="0 0 24 11" fill="none"><rect x="0.5" y="0.5" width="20" height="10" rx="2.5" stroke="currentColor" opacity="0.5"/><rect x="2" y="2" width="17" height="7" rx="1.5" fill="currentColor"/></svg></div></div>
+      <div class="s-notes">
+        <div class="n-h">Marginalia<em>.</em></div>
+        <div class="n-sub">28 highlights · 4 notes — Half Known Life</div>
+        <div class="n-item">
+          <div class="quote">What you turn toward, you become.</div>
+          <div class="meta">CH. 4 · P. 84</div>
+        </div>
+        <div class="n-item note">
+          <div class="quote">↳ Reminds me of Simone Weil's idea of attention as the rarest form of generosity.</div>
+          <div class="meta">YOUR NOTE · TUE</div>
+        </div>
+        <div class="n-item">
+          <div class="quote">A teacher of mine once said: what you turn toward, you become.</div>
+          <div class="meta">CH. 4 · P. 84</div>
+        </div>
+        <div class="n-item">
+          <div class="quote">There is a slow weather of attention — a kind of light that gathers around what we are willing to wait with.</div>
+          <div class="meta">CH. 4 · P. 83</div>
+        </div>
+      </div>
+      <div class="home-indicator"></div>
+    </div></div><div class="phone-caption">03 · NOTES</div></div>
+
+    <!-- Phone 4 — Discover -->
+    <div class="phone-wrap"><div class="phone"><div class="phone-screen">
+      <div class="status-bar"><span>9:41</span><div class="status-icons"><span class="status-bar-signal"><i></i><i></i><i></i><i></i></span><svg viewBox="0 0 16 11" fill="currentColor"><path d="M8 2.5a8 8 0 0 0-5.66 2.34l.95.95a6.66 6.66 0 0 1 9.42 0l.95-.95A8 8 0 0 0 8 2.5z"/></svg><svg viewBox="0 0 24 11" fill="none"><rect x="0.5" y="0.5" width="20" height="10" rx="2.5" stroke="currentColor" opacity="0.5"/><rect x="2" y="2" width="17" height="7" rx="1.5" fill="currentColor"/></svg></div></div>
+      <div class="s-discover">
+        <div class="d-eyebrow">DISCOVER · APRIL EDITION</div>
+        <div class="d-h">Books we're <em>loving</em></div>
+        <div class="d-strip">
+          <div class="d-book"><img src="assets/book-navy.jpg" alt=""><div class="t"><em>Half Known</em></div><div class="a">P. IYER</div></div>
+          <div class="d-book"><img src="assets/book-orange.jpg" alt=""><div class="t"><em>Pilgrim</em></div><div class="a">A. DILLARD</div></div>
+          <div class="d-book"><img src="assets/book-sage.jpg" alt=""><div class="t"><em>Room</em></div><div class="a">V. WOOLF</div></div>
+          <div class="d-book"><img src="assets/book-navy.jpg" alt=""><div class="t"><em>Letters</em></div><div class="a">R. RILKE</div></div>
+        </div>
+        <div class="d-feature">
+          <img src="assets/book-orange.jpg" alt="">
+          <div class="d-f-info">
+            <div class="tag">EDITOR'S PICK</div>
+            <div class="nm">Pilgrim at <em>Tinker</em> Creek</div>
+            <div class="a">By Annie Dillard · 1974</div>
+            <div class="pr">$ 18.40 · paper</div>
+          </div>
+        </div>
+      </div>
+      <div class="home-indicator"></div>
+    </div></div><div class="phone-caption">04 · DISCOVER</div></div>
+
+    <!-- Phone 5 — Library -->
+    <div class="phone-wrap"><div class="phone"><div class="phone-screen">
+      <div class="status-bar"><span>9:41</span><div class="status-icons"><span class="status-bar-signal"><i></i><i></i><i></i><i></i></span><svg viewBox="0 0 16 11" fill="currentColor"><path d="M8 2.5a8 8 0 0 0-5.66 2.34l.95.95a6.66 6.66 0 0 1 9.42 0l.95-.95A8 8 0 0 0 8 2.5z"/></svg><svg viewBox="0 0 24 11" fill="none"><rect x="0.5" y="0.5" width="20" height="10" rx="2.5" stroke="currentColor" opacity="0.5"/><rect x="2" y="2" width="17" height="7" rx="1.5" fill="currentColor"/></svg></div></div>
+      <div class="s-library">
+        <div class="l-h">My <em>library</em></div>
+        <div class="l-sub">142 books · 38 finished this year</div>
+        <div class="l-tabs">
+          <span class="active">All</span>
+          <span>Reading</span>
+          <span>Finished</span>
+          <span>To read</span>
+        </div>
+        <div class="l-grid">
+          <div class="l-card"><img src="assets/book-navy.jpg" alt=""><div class="t"><em>Half Known</em></div></div>
+          <div class="l-card"><img src="assets/book-orange.jpg" alt=""><div class="t"><em>Pilgrim</em></div></div>
+          <div class="l-card"><img src="assets/book-sage.jpg" alt=""><div class="t"><em>Room</em></div></div>
+          <div class="l-card"><img src="assets/book-orange.jpg" alt=""><div class="t"><em>Letters</em></div></div>
+          <div class="l-card"><img src="assets/book-sage.jpg" alt=""><div class="t"><em>Walden</em></div></div>
+          <div class="l-card"><img src="assets/book-navy.jpg" alt=""><div class="t"><em>Solitude</em></div></div>
+        </div>
+      </div>
+      <div class="home-indicator"></div>
+    </div></div><div class="phone-caption">05 · LIBRARY</div></div>
+
+  </div></div>
+
+  <footer class="showcase-footer">
+    <div>
+      <div class="footer-block-label">Concept</div>
+      A reading app for people who treat books as long, slow companions — paper-textured backgrounds, drop caps, marginalia. A quiet alternative to the infinite feed.
+    </div>
+    <div>
+      <div class="footer-block-label">Palette</div>
+      <div class="swatches">
+        <span class="swatch" style="background:#f4ecdc;border:1px solid #d8c79f"></span>
+        <span class="swatch" style="background:#1f1c12"></span>
+        <span class="swatch" style="background:#6e371b"></span>
+        <span class="swatch" style="background:#e8dec6"></span>
+      </div>
+    </div>
+    <div>
+      <div class="footer-block-label">Typography</div>
+      <div style="font-family:'EB Garamond',serif;font-size:22px;font-style:italic">EB Garamond · Italic</div>
+      <div style="font-family:'IBM Plex Sans',sans-serif;font-size:12px;opacity:0.65">IBM Plex Sans · UI</div>
+    </div>
+    <div>
+      <div class="footer-block-label">Use Cases</div>
+      Reading<br>E-books<br>Annotations<br>Independent Publishers
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>

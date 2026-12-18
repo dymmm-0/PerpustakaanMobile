@@ -1,0 +1,27 @@
+# dependencies
+node_modules/
+
+# expo
+.expo/
+dist/
+dist-web/
+dist-check/
+web-build/
+*.jks
+*.p12
+*.key
+
+# tooling
+.playwright-mcp/
+*.log
+npm-debug.*
+
+# env
+.env
+.env.*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

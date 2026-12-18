@@ -1,0 +1,254 @@
+/* ============================================================
+   Margin — Indie Reading App
+   Design tokens
+   Extracted from design_reference/index.html (v1.0)
+
+   Paste into a web/React codebase as-is, or read the values
+   off for a native theme layer (SwiftUI Color/Font, Flutter
+   ThemeData, etc.).
+   ============================================================ */
+
+/* --- Typefaces -------------------------------------------------
+   Both are SIL OFL. Self-host these in production — do not rely
+   on the Google CDN at runtime on a reading surface.
+   --------------------------------------------------------------- */
+@import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+
+:root {
+  /* --- Color -------------------------------------------------
+     One background family (paper), one ink, ONE accent hue.
+     Emphasis and hierarchy come from accent-vs-ink and from
+     the opacity ladder below — never from new hues.
+     ----------------------------------------------------------- */
+  --paper:        #f4ecdc;                  /* app background, every screen surface */
+  --paper-2:      #e8dec6;                  /* raised cards, note backgrounds, skeletons */
+  --ink:          #1f1c12;                  /* primary text, note left-rule */
+  --ink-soft:     #6e6651;                  /* declared in the source, UNUSED in final
+                                               screens. Reserved for secondary text if you
+                                               consolidate the opacity system. Safe to drop. */
+  --accent:       #6e371b;                  /* italic emphasis, overlines, drop cap,
+                                               progress fill, active tab, prices, rules */
+
+  /* --- Rules & fills ---------------------------------------- */
+  --rule:         rgba(31, 28, 18, 0.15);   /* progress tracks, reader footer rule,
+                                               tab-bar top rule */
+  --rule-dashed:  rgba(31, 28, 18, 0.18);   /* shelf row dividers */
+  --rule-solid:   rgba(31, 28, 18, 0.30);   /* FIRST shelf row divider only */
+  --accent-tint:  rgba(110, 55, 27, 0.04);  /* highlight annotation background */
+  --press-fill:   rgba(31, 28, 18, 0.04);   /* list row press state */
+  --selection:    rgba(110, 55, 27, 0.18);  /* text selection in the reader */
+
+  /* --- Opacity ladder ---------------------------------------
+     Load-bearing. The calm of this design lives here.
+     ---------------------------------------------------------- */
+  --o-primary:    1;      /* body copy, titles, quotes */
+  --o-secondary:  0.65;   /* back chevron, byline, author on feature */
+  --o-author:     0.6;    /* author under the continue-reading title */
+  --o-meta:       0.55;   /* overlines, subtitles, tab-inactive, meta lines */
+  --o-faint:      0.4;    /* shelf row numerals */
+  --o-indicator:  0.35;   /* home indicator (reference chrome only) */
+
+  /* --- Type -------------------------------------------------- */
+  --font-editorial: 'EB Garamond', Georgia, 'Times New Roman', serif;
+  --font-ui:        'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Sizes — editorial voice */
+  --fs-title-page:    32px;   /* Shelf "Welcome back, Lena" — lh 1.05, ls -0.01em */
+  --fs-title-screen:  28px;   /* Marginalia / Discover / Library — lh 1.05, ls -0.01em */
+  --fs-reader-h:      24px;   /* reader headline, italic, lh 1.05 */
+  --fs-card-title:    17px;   /* continue card + editor's pick, italic, lh 1.1 */
+  --fs-section-h:     16px;   /* "On your shelf", italic */
+  --fs-price:         16px;   /* italic, accent */
+  --fs-reader-body:   14px;   /* lh 1.65, text-wrap: pretty */
+  --fs-quote:         14px;   /* annotation quote, italic, lh 1.5 */
+  --fs-row-title:     14px;   /* shelf row title, lh 1.1 */
+  --fs-note-quote:    13px;   /* note variant, upright */
+  --fs-caption:       12px;   /* cover captions, italic, lh 1.1 */
+  --fs-numeral:       12px;   /* shelf row numerals, italic */
+  --fs-micro:         10px;   /* reader toolbar meta, footer folios, progress label */
+  --fs-dropcap:       52px;   /* lh 0.85, float left, mr 8px, mt 4px */
+
+  /* Sizes — UI voice */
+  --fs-tab:           13px;   /* library filter tabs, ls 0.05em */
+  --fs-ui-body:       11px;   /* greeting, overlines, subtitles, kickers, bylines */
+  --fs-ui-small:      10px;   /* authors, reader toolbar meta, footer folios */
+  --fs-ui-micro:       9px;   /* card overlines, annotation meta, strip authors */
+
+  /* Tracking — uppercase meta only. Never track a Garamond line. */
+  --ls-tight:   -0.01em;      /* display titles */
+  --ls-kicker:   0.20em;      /* "CHAPTER FOUR" is 0.30em; reader meta 0.20em */
+  --ls-kicker-wide: 0.30em;
+  --ls-overline: 0.22em;      /* "CONTINUE READING", greeting is 0.18em */
+  --ls-caption:  0.05em;      /* subtitles, tab labels, strip authors */
+
+  /* --- Spacing -----------------------------------------------
+     Observed values only.
+     ---------------------------------------------------------- */
+  --sp-1:  2px;
+  --sp-2:  3px;
+  --sp-3:  4px;
+  --sp-4:  6px;
+  --sp-5:  8px;
+  --sp-6:  10px;
+  --sp-7:  12px;
+  --sp-8:  14px;
+  --sp-9:  16px;
+  --sp-10: 18px;
+  --sp-11: 22px;   /* screen horizontal padding (Shelf/Marginalia/Discover/Library) */
+  --sp-12: 24px;   /* reader toolbar & footer horizontal padding */
+  --sp-13: 26px;   /* reader body horizontal padding */
+  --sp-14: 30px;   /* screen bottom padding */
+  --sp-15: 60px;   /* screen top padding, below status bar */
+
+  /* Semantic spacing */
+  --card-pad:        16px;
+  --card-gap:        14px;
+  --stack-gap:       18px;   /* between stacked blocks on every screen */
+  --row-pad-v:       10px;   /* shelf list rows: 10px 0 */
+  --annotation-pad:  12px 14px;
+  --grid-gap:        12px 10px;
+  --strip-gap:       10px;
+  --tab-gap:         16px;
+
+  /* --- Radius ------------------------------------------------
+     Square corners on covers, annotations, tabs, buttons is a
+     core part of the editorial language. Only raised cards round.
+     ----------------------------------------------------------- */
+  --r-card:     14px;
+  --r-flat:      0px;
+  /* Reference chrome only — do NOT port to the app */
+  --r-screen:  40px;
+  --r-bezel:   50px;
+
+  /* --- Shadows -----------------------------------------------
+     Soft, single-purpose: "a physical object resting on paper."
+     No inner borders, no gloss, no page-curl.
+     ----------------------------------------------------------- */
+  --shadow-card-cover:  0 4px 12px rgba(0, 0, 0, 0.15);  /* 64×90, 80×110 */
+  --shadow-thumb:       0 2px 6px  rgba(0, 0, 0, 0.15);  /* 38×54 */
+  --shadow-grid-cover:  0 4px 12px rgba(0, 0, 0, 0.18);  /* library grid */
+  --shadow-strip-cover: 0 6px 16px rgba(0, 0, 0, 0.18);  /* discover strip, 90×135 */
+
+  /* --- Cover aspect ratios ----------------------------------
+     Every cover in the product is portrait 2:3. Never stretch —
+     always crop.
+     ---------------------------------------------------------- */
+  --cover-continue:  64px / 90px;
+  --cover-feature:   80px / 110px;
+  --cover-thumb:     38px / 54px;
+  --cover-strip:     90px;              /* width; height via aspect-ratio 2/3 */
+  --cover-aspect:    2 / 3;
+
+  /* --- Motion ------------------------------------------------
+     Added for the implementation — not present in the static
+     mock, but derived from its quiet character: no bounce, no
+     overshoot, nothing faster than it needs to be.
+     ----------------------------------------------------------- */
+  --dur-press:    120ms;
+  --dur-fade:     160ms;
+  --dur-fade-img: 180ms;
+  --dur-page:     220ms;
+  --dur-sheet:    320ms;
+  --ease-out:       cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-sheet:     cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* --- Hit targets -------------------------------------------
+     The mock's visible glyphs are smaller than this. Extend the
+     touch area, do not enlarge the glyph.
+     ----------------------------------------------------------- */
+  --hit-min: 44px;
+}
+
+/* ============================================================
+   Minimal semantic layer — optional starting point.
+   Maps tokens onto the recurring patterns so screens stay
+   consistent. Adjust to the codebase's own conventions.
+   ============================================================ */
+
+.mg-screen {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  padding: var(--sp-15) var(--sp-11) var(--sp-14);
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+/* Meta line: uppercase, tracked, faded. The workhorse. */
+.mg-overline {
+  font-family: var(--font-ui);
+  font-size: var(--fs-ui-body);
+  font-weight: 400;
+  letter-spacing: var(--ls-overline);
+  text-transform: uppercase;
+  opacity: var(--o-meta);
+}
+
+/* One word per title carries the emphasis. Keep it semantic. */
+.mg-em {
+  font-style: italic;
+  color: var(--accent);
+}
+
+/* 2px progress / position rule with an accent fill. */
+.mg-rule {
+  position: relative;
+  height: 2px;
+  background: var(--rule);
+}
+.mg-rule::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--fill, 32%);
+  background: var(--accent);
+}
+
+/* Covers: square corners, per-context shadow, cropped never stretched. */
+.mg-cover {
+  object-fit: cover;
+  border-radius: var(--r-flat);
+  flex-shrink: 0;
+  background: var(--paper-2);
+}
+
+/* Raised paper card. */
+.mg-card {
+  background: var(--paper-2);
+  border-radius: var(--r-card);
+  padding: var(--card-pad);
+  display: flex;
+  gap: var(--card-gap);
+}
+
+/* Reader drop cap. Apply to the first paragraph only. */
+.mg-reader p:first-of-type::first-letter {
+  font-family: var(--font-editorial);
+  font-size: var(--fs-dropcap);
+  float: left;
+  line-height: 0.85;
+  margin-right: var(--sp-5);
+  margin-top: var(--sp-3);
+  color: var(--accent);
+}
+
+.mg-reader p {
+  font-family: var(--font-editorial);
+  font-size: var(--fs-reader-body);
+  line-height: 1.65;
+  margin-bottom: var(--sp-7);
+  text-wrap: pretty;
+}
+
+/* Editorial titles: size and italic do the work. Never bold. */
+.mg-display {
+  font-family: var(--font-editorial);
+  font-weight: 400;
+  letter-spacing: var(--ls-tight);
+  line-height: 1.05;
+}
+
+::selection {
+  background: var(--selection);
+}
