@@ -102,18 +102,33 @@ function handle_register(): never
     }
 
     $hash = password_hash($password, PASSWORD_DEFAULT);
-    $stmt = db()->prepare(
-        'INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, \'user\')'
-    );
-    $stmt->execute([$name, $email, $hash]);
+    $pdo = db();
+    $pdo->beginTransaction();
+    try {
+        $stmt = $pdo->prepare(
+            'INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, \'user\')'
+        );
+        $stmt->execute([$name, $email, $hash]);
 
-    $user = [
-        'id' => (int) db()->lastInsertId(),
-        'name' => $name,
-        'email' => $email,
-        'role' => 'user',
-    ];
-    ok($user, 'Registrasi berhasil. Silakan login.', 201);
+        $userId = (int) $pdo->lastInsertId();
+        $memberId = member_id_for($userId);
+        $update = $pdo->prepare('UPDATE users SET member_id = ? WHERE id = ?');
+        $update->execute([$memberId, $userId]);
+
+        $fetch = $pdo->prepare(
+            'SELECT id, member_id, name, email, role, created_at FROM users WHERE id = ?'
+        );
+        $fetch->execute([$userId]);
+        $user = $fetch->fetch();
+        $pdo->commit();
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $e;
+    }
+
+    ok(public_user($user), 'Registrasi berhasil. Silakan login.', 201);
 }
 
 function handle_login(): never
@@ -126,7 +141,9 @@ function handle_login(): never
         fail('Email dan password wajib diisi.', 422);
     }
 
-    $stmt = db()->prepare('SELECT id, name, email, password_hash, role FROM users WHERE email = ?');
+    $stmt = db()->prepare(
+        'SELECT id, member_id, name, email, password_hash, role, created_at FROM users WHERE email = ?'
+    );
     $stmt->execute([$email]);
     $user = $stmt->fetch();
 
@@ -216,7 +233,6 @@ function handle_update_profile(): never
 
 function handle_list_categories(): never
 {
-    require_auth();
     $rows = db()->query(
         'SELECT c.id, c.category_name, COUNT(b.isbn) AS book_count
          FROM categories c
@@ -314,8 +330,6 @@ function handle_delete_category(int $id): never
 
 function handle_list_books(): never
 {
-    require_auth();
-
     $search = trim((string) ($_GET['search'] ?? ''));
     $categoryId = isset($_GET['category_id']) && $_GET['category_id'] !== ''
         ? (int) $_GET['category_id']
@@ -352,7 +366,6 @@ function handle_list_books(): never
 
 function handle_get_book(string $isbn): never
 {
-    require_auth();
     $book = find_book($isbn);
     if ($book === null) {
         fail('Buku tidak ditemukan.', 404);

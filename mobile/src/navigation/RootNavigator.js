@@ -7,12 +7,16 @@ import BerandaScreen from '../screens/BerandaScreen';
 import DetailBukuScreen from '../screens/DetailBukuScreen';
 import FormBukuScreen from '../screens/FormBukuScreen';
 import KatalogScreen from '../screens/KatalogScreen';
+import KartuAnggotaScreen from '../screens/KartuAnggotaScreen';
 import KelolaKategoriScreen from '../screens/KelolaKategoriScreen';
 import LoginScreen from '../screens/auth/LoginScreen';
 import PeminjamanScreen from '../screens/PeminjamanScreen';
 import ProfilScreen from '../screens/ProfilScreen';
 import RegisterScreen from '../screens/auth/RegisterScreen';
 import SplashScreen from '../screens/SplashScreen';
+import GuestBerandaScreen from '../screens/guest/GuestBerandaScreen';
+import GuestKatalogScreen from '../screens/guest/GuestKatalogScreen';
+import TentangScreen from '../screens/guest/TentangScreen';
 import PaperTabBar from './PaperTabBar';
 
 const Stack = createNativeStackNavigator();
@@ -46,6 +50,20 @@ function MainTabs() {
   );
 }
 
+function GuestTabs() {
+  return (
+    <Tab.Navigator
+      initialRouteName="Beranda"
+      tabBar={(props) => <PaperTabBar {...props} hideOnWide guest />}
+      screenOptions={{ headerShown: false }}
+    >
+      <Tab.Screen name="Beranda" component={GuestBerandaScreen} />
+      <Tab.Screen name="Katalog" component={GuestKatalogScreen} />
+      <Tab.Screen name="Tentang" component={TentangScreen} />
+    </Tab.Navigator>
+  );
+}
+
 export default function RootNavigator() {
   const { user, loading } = useAuth();
 
@@ -54,7 +72,7 @@ export default function RootNavigator() {
   return (
     <NavigationContainer theme={navigationTheme}>
       <Stack.Navigator
-        key={user ? 'app' : 'auth'}
+        key={user ? 'app' : 'guest'}
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: colors.paper },
@@ -67,10 +85,15 @@ export default function RootNavigator() {
             <Stack.Screen name="DetailBuku" component={DetailBukuScreen} />
             <Stack.Screen name="FormBuku" component={FormBukuScreen} />
             <Stack.Screen name="KelolaKategori" component={KelolaKategoriScreen} />
+            {user.role !== 'admin' ? (
+              <Stack.Screen name="KartuAnggota" component={KartuAnggotaScreen} />
+            ) : null}
           </>
         ) : (
           <>
-            <Stack.Screen name="Login" component={LoginScreen} options={{ animation: 'fade' }} />
+            <Stack.Screen name="GuestTabs" component={GuestTabs} options={{ animation: 'fade' }} />
+            <Stack.Screen name="DetailBuku" component={DetailBukuScreen} />
+            <Stack.Screen name="Login" component={LoginScreen} />
             <Stack.Screen name="Register" component={RegisterScreen} />
           </>
         )}

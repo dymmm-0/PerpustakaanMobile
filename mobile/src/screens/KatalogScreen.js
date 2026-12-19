@@ -26,16 +26,16 @@ import {
   TextAction,
 } from '../components/ui';
 
-export default function KatalogScreen({ navigation }) {
+export default function KatalogScreen({ navigation, route, compact = false, guest = false }) {
   const { user } = useAuth();
-  const isAdmin = user?.role === 'admin';
+  const isAdmin = !guest && user?.role === 'admin';
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const contentWidth = Math.min(width, layout.maxWidth) - layout.screenX * 2;
   const itemWidth = (contentWidth - 20) / 3;
 
   const [search, setSearch] = useState('');
-  const [categoryId, setCategoryId] = useState(null);
+  const [categoryId, setCategoryId] = useState(route?.params?.categoryId ?? null);
   const [categories, setCategories] = useState([]);
   const [books, setBooks] = useState([]);
   const [total, setTotal] = useState(0);
@@ -48,6 +48,12 @@ export default function KatalogScreen({ navigation }) {
   const hasLoaded = useRef(false);
   const firstFocus = useRef(true);
   queryRef.current = { search, categoryId };
+
+  useEffect(() => {
+    if (route?.params?.nonce) {
+      setCategoryId(route.params.categoryId ?? null);
+    }
+  }, [route?.params?.nonce, route?.params?.categoryId]);
 
   const loadCategories = useCallback(async () => {
     try {
@@ -143,7 +149,7 @@ export default function KatalogScreen({ navigation }) {
   );
 
   return (
-    <SafeAreaView style={styles.screen} edges={['top']}>
+    <SafeAreaView style={styles.screen} edges={compact ? [] : ['top']}>
       <FlatList
         data={books}
         keyExtractor={(item) => item.isbn}
@@ -152,6 +158,7 @@ export default function KatalogScreen({ navigation }) {
         style={styles.list}
         contentContainerStyle={[
           styles.content,
+          compact && styles.contentCompact,
           { paddingBottom: layout.screenBottom + insets.bottom },
         ]}
         ListHeaderComponent={header}
@@ -188,7 +195,9 @@ export default function KatalogScreen({ navigation }) {
                   ? 'Coba kata kunci atau kategori lain.'
                   : isAdmin
                     ? 'Tambahkan buku pertama lewat tombol Tambah buku.'
-                    : 'Koleksi akan muncul setelah admin menambahkan buku.'
+                    : guest
+                      ? 'Koleksi akan tampil setelah ditambahkan pengelola.'
+                      : 'Koleksi akan muncul setelah admin menambahkan buku.'
               }
             />
           )
@@ -225,6 +234,9 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: layout.screenX,
     paddingTop: layout.screenTop,
+  },
+  contentCompact: {
+    paddingTop: 24,
   },
   titleRow: {
     flexDirection: 'row',

@@ -1,16 +1,27 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, fonts } from '../theme/tokens';
+import { GUEST_WIDE } from '../components/GuestHeader';
 
 const LABELS = {
   Beranda: 'BERANDA',
   Katalog: 'KATALOG',
+  Tentang: 'TENTANG',
   Pinjaman: 'PINJAMAN',
   Profil: 'PROFIL',
 };
 
-export default function PaperTabBar({ state, descriptors, navigation }) {
+export default function PaperTabBar({
+  state,
+  descriptors,
+  navigation,
+  hideOnWide = false,
+  guest = false,
+}) {
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+
+  if (hideOnWide && width >= GUEST_WIDE) return null;
 
   return (
     <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 8) }]}>
@@ -43,6 +54,16 @@ export default function PaperTabBar({ state, descriptors, navigation }) {
           </Pressable>
         );
       })}
+      {guest ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="MASUK"
+          onPress={() => navigation.getParent()?.navigate('Login')}
+          style={({ pressed }) => [styles.tab, pressed && styles.pressed]}
+        >
+          <Text style={[styles.label, styles.inactive]}>MASUK</Text>
+        </Pressable>
+      ) : null}
     </View>
   );
 }

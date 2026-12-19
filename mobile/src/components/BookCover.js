@@ -1,4 +1,5 @@
 import { Image } from 'react-native';
+import { daftarBuku } from '../data';
 import { colors, shadows } from '../theme/tokens';
 
 const COVERS = [
@@ -6,6 +7,11 @@ const COVERS = [
   require('../../assets/covers/book-orange.png'),
   require('../../assets/covers/book-sage.png'),
 ];
+
+const normalizeIsbn = (isbn) => String(isbn || '').replace(/[^0-9Xx]/g, '').toUpperCase();
+const LOCAL_COVERS = Object.fromEntries(
+  daftarBuku.map((book) => [normalizeIsbn(book.isbn), book.cover])
+);
 
 function fallbackCover(isbn) {
   const value = String(isbn || '');
@@ -17,7 +23,9 @@ function fallbackCover(isbn) {
 }
 
 export default function BookCover({ book, width, height, shadow = 'grid' }) {
-  const source = book?.cover_url ? { uri: book.cover_url } : fallbackCover(book?.isbn);
+  const source = book?.cover_url
+    ? { uri: book.cover_url }
+    : LOCAL_COVERS[normalizeIsbn(book?.isbn)] || fallbackCover(book?.isbn);
 
   return (
     <Image

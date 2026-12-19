@@ -26,7 +26,7 @@ function auth_context(): ?array
 
     $hash = hash('sha256', $token);
     $stmt = db()->prepare(
-        'SELECT u.id, u.name, u.email, u.role, t.expires_at
+        'SELECT u.id, u.member_id, u.name, u.email, u.role, u.created_at, t.expires_at
          FROM auth_tokens t
          JOIN users u ON u.id = t.user_id
          WHERE t.token_hash = ?
@@ -47,9 +47,13 @@ function auth_context(): ?array
 
     return [
         'id' => (int) $row['id'],
+        'member_id' => ($row['member_id'] ?? null) !== null && $row['member_id'] !== ''
+            ? (string) $row['member_id']
+            : null,
         'name' => (string) $row['name'],
         'email' => (string) $row['email'],
         'role' => (string) $row['role'],
+        'created_at' => (string) ($row['created_at'] ?? ''),
         'token_hash' => $hash,
     ];
 }
@@ -76,10 +80,19 @@ function public_user(array $user): array
 {
     return [
         'id' => (int) $user['id'],
+        'member_id' => ($user['member_id'] ?? null) !== null && $user['member_id'] !== ''
+            ? (string) $user['member_id']
+            : null,
         'name' => (string) $user['name'],
         'email' => (string) $user['email'],
         'role' => (string) $user['role'],
+        'created_at' => (string) ($user['created_at'] ?? ''),
     ];
+}
+
+function member_id_for(int $userId): string
+{
+    return sprintf('AGT-%06d', $userId);
 }
 
 function issue_token(int $userId): string

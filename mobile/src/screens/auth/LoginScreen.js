@@ -49,8 +49,14 @@ export default function LoginScreen({ navigation, route }) {
     }
   };
 
+  const goBack = () => {
+    if (navigation.canGoBack()) navigation.goBack();
+    else navigation.navigate('GuestTabs');
+  };
+
   return (
     <Screen>
+      <TextAction label="← Kembali" onPress={goBack} style={styles.backAction} />
       <Overline>AKSES ANGGOTA</Overline>
       <ScrollTitle style={styles.title}>Masuk<Em>.</Em></ScrollTitle>
       <Subtitle style={styles.subtitle}>
@@ -61,6 +67,9 @@ export default function LoginScreen({ navigation, route }) {
 
       {route.params?.registered ? (
         <Notice message="Akun berhasil dibuat. Silakan masuk." />
+      ) : null}
+      {route.params?.reason === 'borrow' ? (
+        <Notice message="Masuk sebagai anggota untuk mengajukan peminjaman." />
       ) : null}
       <Notice message={error} kind="error" />
 
@@ -106,6 +115,10 @@ export default function LoginScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
+  backAction: {
+    alignSelf: 'flex-start',
+    marginBottom: 14,
+  },
   title: {
     marginTop: 6,
   },

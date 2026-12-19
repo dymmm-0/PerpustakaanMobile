@@ -25,6 +25,7 @@ export default function DetailBukuScreen({ navigation, route }) {
   const { user } = useAuth();
   const { showToast } = useToast();
   const isAdmin = user?.role === 'admin';
+  const isGuest = !user;
   const { data: book, loading, refreshing, error, reload } = useResource(() => api.getBook(isbn));
 
   const [borrowOpen, setBorrowOpen] = useState(false);
@@ -159,12 +160,18 @@ export default function DetailBukuScreen({ navigation, route }) {
                 label={book.stock > 0 ? 'Ajukan peminjaman' : 'Stok habis'}
                 disabled={book.stock < 1}
                 onPress={() => {
+                  if (isGuest) {
+                    navigation.navigate('Login', { reason: 'borrow' });
+                    return;
+                  }
                   setModalError('');
                   setBorrowOpen(true);
                 }}
               />
               <Text style={styles.hint}>
-                Jatuh tempo 7 hari sejak pengajuan. Stok dipotong saat pengajuan disimpan.
+                {isGuest
+                  ? 'Masuk sebagai anggota untuk mengajukan peminjaman. Jatuh tempo 7 hari sejak pengajuan.'
+                  : 'Jatuh tempo 7 hari sejak pengajuan. Stok dipotong saat pengajuan disimpan.'}
               </Text>
             </View>
           )}

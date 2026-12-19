@@ -106,6 +106,7 @@ export default function ProfilScreen({ navigation }) {
         <InfoRow label="Nama" value={user?.name || '—'} />
         <InfoRow label="Email" value={user?.email || '—'} />
         <InfoRow label="Peran" value={ROLE_LABEL[user?.role] || 'Anggota'} />
+        {!isAdmin ? <InfoRow label="No. anggota" value={user?.member_id || '—'} /> : null}
         <InfoRow label="Status" value="Aktif" />
       </View>
 
@@ -127,6 +128,12 @@ export default function ProfilScreen({ navigation }) {
       ) : null}
 
       <View style={styles.actions}>
+        {!isAdmin ? (
+          <PaperButton
+            label="Lihat kartu anggota"
+            onPress={() => navigation.navigate('KartuAnggota')}
+          />
+        ) : null}
         <PaperButton label="Ubah profil" variant="secondary" onPress={openEdit} />
         <PaperButton
           label="Keluar"
